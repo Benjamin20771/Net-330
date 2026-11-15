@@ -2,8 +2,6 @@
 
 ## Review: Routing, NAT, BGP and IPv6
 
-These are the main ideas I took from this week's quiz material and the IPv6 presentation.
-
 ### Routers and Routing Protocols
 
 An IP router does two main jobs. Routing is building and maintaining the routing table, which tells the router where each network is. Forwarding is looking at an incoming packet's destination address and sending it out the correct interface.
@@ -29,7 +27,7 @@ An autonomous system (AS) is a group of networks run by one organization under a
 
 ### BGP Peers
 
-A BGP peer (neighbor) is another BGP router that this router has a TCP session with on port 179. If the peer is in a different AS it is an eBGP peer, and if it is in the same AS it is an iBGP peer. Peers are not discovered automatically, so each side is configured by hand. The three general steps are:
+A BGP peer (neighbor) is another BGP router that this router has a TCP session with on port 179. If the peer is in a different AS it is an eBGP peer, and if it is in the same AS, it is an iBGP peer. Peers are not discovered automatically, so each side is configured by hand. The three general steps are:
 
 1. Start the process with `router bgp <AS number>`
 2. Define the neighbors with `neighbor <peer IP> remote-as <peer AS>`
@@ -63,7 +61,7 @@ ACLs are checked from top to bottom and the first match wins. Anything that matc
 
 ## Lab: IPv6 Between Two Sites
 
-In this lab I connected a Champlain College network and a Middlebury College network over an ISP (VTEL) using IPv6. The goal was for the Champlain Host to ping the Middlebury Host.
+In this lab, I connected a Champlain College network and a Middlebury College network over an ISP (VTEL) using IPv6. The goal was for the Champlain Host to ping the Middlebury Host.
 
 ### Addressing
 
@@ -77,7 +75,7 @@ On each college router, Fa0/1 faces the local LAN and Fa0/0 faces the VTEL switc
 
 ### Configuration
 
-I configured VTEL first so the college routers had something to autoconfigure from.
+I configured VTEL first, so the college routers had something to autoconfigure from.
 
 **VTEL Router**
 ```
