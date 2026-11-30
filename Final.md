@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is the hospital network. Part 1 has the subnet table for all sites and the full design in Packet Tracer. The Main Campus (Main Border, Core, East, Central and West) is fully configured with OSPF. North and South are built and cabled to the ISP with their VLANs, addresses and default routes, but they do not run OSPF, as the assignment only asks for it on the Main Campus. The Packet Tracer file is `FinalProject_Part1.pkt`.
+This is the hospital network. Part 1 has the subnet table for all sites and the full design in Packet Tracer. The Main Campus (Main Border, Core, East, Central and West) is fully configured with OSPF. North and South are built and cabled to the ISP with their VLANs, addresses and default routes, but they do not run OSPF, as the assignment only asks for it on the Main Campus.
 
 I used 172.16.0.0/16 for the hospital and 152.16.10.0/30 for the link between the Main Border router and the ISP. The VLANs with the most hosts (Clinic and Guest at /22, BuildingControl at /23) were given space first, then the /24s, so nothing overlaps.
 
