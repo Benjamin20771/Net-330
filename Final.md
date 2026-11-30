@@ -19,12 +19,12 @@ I used 172.16.0.0/16 for the hospital and 152.16.10.0/30 for the link between th
 | Main | 70 | Production | 172.16.13.0/24 | 255.255.255.0 | 172.16.13.1 |
 | Main | 80 | Development | 172.16.14.0/24 | 255.255.255.0 | 172.16.14.1 |
 | Main | 90 | HealthRecords | 172.16.15.0/24 | 255.255.255.0 | 172.16.15.1 |
-| South | 110 | (South VLAN 1) | 172.16.16.0/24 | 255.255.255.0 | 172.16.16.1 |
-| South | 120 | (South VLAN 2) | 172.16.17.0/24 | 255.255.255.0 | 172.16.17.1 |
-| South | 130 | (South VLAN 3) | 172.16.18.0/24 | 255.255.255.0 | 172.16.18.1 |
-| North | 210 | (North VLAN 1) | 172.16.19.0/24 | 255.255.255.0 | 172.16.19.1 |
-| North | 220 | (North VLAN 2) | 172.16.20.0/24 | 255.255.255.0 | 172.16.20.1 |
-| North | 230 | (North VLAN 3) | 172.16.21.0/24 | 255.255.255.0 | 172.16.21.1 |
+| South | 110 | Clinic | 172.16.16.0/24 | 255.255.255.0 | 172.16.16.1 |
+| South | 120 | Guest | 172.16.17.0/24 | 255.255.255.0 | 172.16.17.1 |
+| South | 130 | BuildingControl | 172.16.18.0/24 | 255.255.255.0 | 172.16.18.1 |
+| North | 210 | Clinic | 172.16.19.0/24 | 255.255.255.0 | 172.16.19.1 |
+| North | 220 | Guest | 172.16.20.0/24 | 255.255.255.0 | 172.16.20.1 |
+| North | 230 | BuildingControl | 172.16.21.0/24 | 255.255.255.0 | 172.16.21.1 |
 | Border to ISP | none | Link | 152.16.10.0/30 | 255.255.255.252 | Border .1, ISP .2 |
 
 ## Main Campus Design
@@ -179,7 +179,7 @@ The first request in each test timed out (or the first two for 172.16.0.10) whil
 
 ## What Does Not Work or Is Not Done
 
-- North and South are not built. They are only in the subnet table, as the assignment allows.
+- North and South are only in the subnet table. The assignment says only the Main Campus has to be implemented, but it also lists North and South as devices in the Packet Tracer design, and those devices are not in my file yet.
 - The ISP router has no route back to the hospital, so a ping from the hospital out to the ISP side only goes one way. I did not add a return route because the ISP is outside the hospital network.
 - Guest, BuildingControl, Development and HealthRecords have SVIs and OSPF routes but no workstation in them yet, so I confirmed those routes in the routing table only and not with a ping.
 - The Guest VLAN has no ACL, so Guest hosts could reach internal VLANs. That is something to restrict in a later part.
