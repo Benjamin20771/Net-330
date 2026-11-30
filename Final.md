@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is the hospital network. Part 1 has the subnet table for all sites and the full design in Packet Tracer. The Main Campus (Main Border, Core, East, Central and West) is fully configured with OSPF. North and South are built and cabled to the ISP with their VLANs, addresses and default routes, but OSPF for them is left for Part 2. The Packet Tracer file is `FinalProject_Part1.pkt`.
+This is the hospital network. Part 1 has the subnet table for all sites and the full design in Packet Tracer. The Main Campus (Main Border, Core, East, Central and West) is fully configured with OSPF. North and South are built and cabled to the ISP with their VLANs, addresses and default routes, but they do not run OSPF, as the assignment only asks for it on the Main Campus. The Packet Tracer file is `FinalProject_Part1.pkt`.
 
 I used 172.16.0.0/16 for the hospital and 152.16.10.0/30 for the link between the Main Border router and the ISP. The VLANs with the most hosts (Clinic and Guest at /22, BuildingControl at /23) were given space first, then the /24s, so nothing overlaps.
 
@@ -190,10 +190,10 @@ The first request in each test timed out (or the first two for 172.16.0.10) whil
 
 ## What Does Not Work or Is Not Done
 
-- North and South have no routing protocol yet (OSPF is Part 2) and no workstations, so they are not part of the ping tests. Each has a 3560 border/distribution switch and a 2960 edge switch, plus a default route to the ISP.
+- North and South do not run OSPF (the assignment only asks for it on the Main Campus) and have no workstations, so they are not part of the ping tests. Each has a 3560 border/distribution switch and a 2960 edge switch, plus a default route to the ISP.
 - The ISP router has no route back to the hospital, so a ping from the hospital out to the ISP side only goes one way. I did not add a return route because the ISP is outside the hospital network.
 - Guest, BuildingControl, Development and HealthRecords have SVIs and OSPF routes but no workstation in them yet, so I confirmed those routes in the routing table only and not with a ping.
-- The Guest VLAN has no ACL, so Guest hosts could reach internal VLANs. That is something to restrict in a later part.
+- The Guest VLAN has no ACL, so Guest hosts could reach internal VLANs. I did not restrict it because the assignment does not ask for it.
 
 ## Troubleshooting Notes
 
