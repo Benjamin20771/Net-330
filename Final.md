@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is the hospital network. Part 1 has the subnet table for all sites and the Main Campus built in Packet Tracer (Main Border, Core, East, Central and West). The North and South campuses are only in the table. The Packet Tracer file is `FinalProject_Part1.pkt`.
+This is the hospital network. Part 1 has the subnet table for all sites and the full design in Packet Tracer. The Main Campus (Main Border, Core, East, Central and West) is fully configured with OSPF. North and South are built and cabled to the ISP with their VLANs, addresses and default routes, but OSPF for them is left for Part 2. The Packet Tracer file is `FinalProject_Part1.pkt`.
 
 I used 172.16.0.0/16 for the hospital and 152.16.10.0/30 for the link between the Main Border router and the ISP. The VLANs with the most hosts (Clinic and Guest at /22, BuildingControl at /23) were given space first, then the /24s, so nothing overlaps.
 
@@ -50,6 +50,17 @@ I used 172.16.0.0/16 for the hospital and 152.16.10.0/30 for the link between th
 | PC2 | Central | 20 Clinic | 172.16.0.11/22 | 172.16.0.1 |
 | PC3 | Data Center | 70 Production | 172.16.13.10/24 | 172.16.13.1 |
 | PC4 | East | 50 Psych | 172.16.11.10/24 | 172.16.11.1 |
+
+## North and South (built, not part of the OSPF test)
+
+| Device | Connection | Address |
+|---|---|---|
+| North-Dist (3560) Fa0/1, routed port | ISP Gi0/1 | 89.25.202.1/30 (ISP side .2) |
+| South-Dist (3560) Fa0/1, routed port | ISP Gi0/2 | 212.232.16.1/30 (ISP side .2) |
+| North-Dist Fa0/2 (trunk) | North-Edge Fa0/1 | VLANs 210, 220, 230 |
+| South-Dist Fa0/2 (trunk) | South-Edge Fa0/1 | VLANs 110, 120, 130 |
+
+Each distribution switch has `ip routing`, an SVI for each VLAN (gateway .1 of each /24 in the table) and a default route to the ISP. The edge switches have the VLANs defined, a trunk on Fa0/1 and one access port per VLAN (Fa0/2 Clinic, Fa0/3 Guest, Fa0/4 BuildingControl). The public /30 links come out of the assigned networks 89.25.202.0/24 and 212.232.16.0/24.
 
 ## Configuration
 
@@ -179,7 +190,7 @@ The first request in each test timed out (or the first two for 172.16.0.10) whil
 
 ## What Does Not Work or Is Not Done
 
-- North and South are only in the subnet table. The assignment says only the Main Campus has to be implemented, but it also lists North and South as devices in the Packet Tracer design, and those devices are not in my file yet.
+- North and South have no routing protocol yet (OSPF is Part 2) and no workstations, so they are not part of the ping tests. Each has a 3560 border/distribution switch and a 2960 edge switch, plus a default route to the ISP.
 - The ISP router has no route back to the hospital, so a ping from the hospital out to the ISP side only goes one way. I did not add a return route because the ISP is outside the hospital network.
 - Guest, BuildingControl, Development and HealthRecords have SVIs and OSPF routes but no workstation in them yet, so I confirmed those routes in the routing table only and not with a ping.
 - The Guest VLAN has no ACL, so Guest hosts could reach internal VLANs. That is something to restrict in a later part.
