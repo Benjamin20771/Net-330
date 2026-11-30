@@ -4,7 +4,7 @@
 
 This is the hospital network. Part 1 has the subnet table for all sites and the full design in Packet Tracer. The Main Campus (Main Border, Core, East, Central and West) is fully configured with OSPF. North and South are built and cabled to the ISP with their VLANs, addresses and default routes, but they do not run OSPF, as the assignment only asks for it on the Main Campus.
 
-I used 172.16.0.0/16 for the hospital and 152.16.10.0/30 for the link between the Main Border router and the ISP. The VLANs with the most hosts (Clinic and Guest at /22, BuildingControl at /23) were given space first, then the /24s, so nothing overlaps.
+I used 172.16.0.0/16 for all the internal VLANs and 152.16.10.0/30 for the link between the Main Border router and the ISP. I gave the biggest VLANs their space first (Clinic and Guest need 600 hosts so they got a /22, BuildingControl needs 400 so it got a /23). After that I gave out the /24s one after another so nothing overlaps.
 
 ## Subnet and VLAN Table
 
@@ -51,7 +51,7 @@ I used 172.16.0.0/16 for the hospital and 152.16.10.0/30 for the link between th
 | PC3 | Data Center | 70 Production | 172.16.13.10/24 | 172.16.13.1 |
 | PC4 | East | 50 Psych | 172.16.11.10/24 | 172.16.11.1 |
 
-## North and South (built, not part of the OSPF test)
+## North and South
 
 | Device | Connection | Address |
 |---|---|---|
@@ -60,7 +60,7 @@ I used 172.16.0.0/16 for the hospital and 152.16.10.0/30 for the link between th
 | North-Dist Fa0/2 (trunk) | North-Edge Fa0/1 | VLANs 210, 220, 230 |
 | South-Dist Fa0/2 (trunk) | South-Edge Fa0/1 | VLANs 110, 120, 130 |
 
-Each distribution switch has `ip routing`, an SVI for each VLAN (gateway .1 of each /24 in the table) and a default route to the ISP. The edge switches have the VLANs defined, a trunk on Fa0/1 and one access port per VLAN (Fa0/2 Clinic, Fa0/3 Guest, Fa0/4 BuildingControl). The public /30 links come out of the assigned networks 89.25.202.0/24 and 212.232.16.0/24.
+Each distribution switch has `ip routing`, an SVI for each VLAN (the gateway is .1 of each /24 in the table) and a default route to the ISP. On the edge switches I made the VLANs, set Fa0/1 as the trunk, and made one access port for each VLAN (Fa0/2 Clinic, Fa0/3 Guest, Fa0/4 BuildingControl). For the links to the ISP I used a /30 out of each public network (89.25.202.0/24 for North and 212.232.16.0/24 for South).
 
 ## Configuration
 
@@ -91,7 +91,7 @@ router ospf 1
 end
 copy run start
 ```
-The other SVIs on Central-Dist follow the same pattern. West-Dist and East-Dist are the same with their own VLANs, and the Backbone SVI is .3 on West and .2 on East.
+The rest of the SVIs on Central-Dist are done the same way. West-Dist and East-Dist are set up the same way with their own VLANs, and their Backbone SVI is .3 on West and .2 on East.
 
 **Main-Border**
 ```
@@ -143,7 +143,7 @@ copy run start
 
 ## What Works
 
-**OSPF with authentication.** All four Backbone routers (Central, East, West and Border) form adjacencies on VLAN 10 using MD5 authentication. Output from Main-Border:
+**OSPF with authentication.** The Central, East and West switches and the Border router all became neighbors on VLAN 10 with MD5 authentication turned on. This is `show ip ospf neighbor` on Main-Border and all three are FULL:
 
 ```
 Main-Border#show ip ospf neighbor
@@ -154,7 +154,7 @@ Neighbor ID     Pri   State           Dead Time   Address         Interface
 172.16.11.1       1   FULL/DROTHER    00:00:38    172.16.10.2     GigabitEthernet0/0
 ```
 
-**Routing table.** Main-Border learns every Main Campus VLAN through OSPF and has a static default route to the ISP:
+**Routing table.** Main-Border learned every Main Campus VLAN through OSPF (the O routes) and has the static default route to the ISP (the S* route):
 
 ```
 Main-Border#show ip route
@@ -177,7 +177,7 @@ O       172.16.15.0/24 [110/2] via 172.16.10.1, GigabitEthernet0/0
 S*   0.0.0.0/0 [1/0] via 152.16.10.2
 ```
 
-**Pings between VLANs.** From PC4 (Psych, East) to every other workstation:
+**Pings between VLANs.** I pinged from PC4 (Psych, East) to every other PC and all of them answered:
 
 | Destination | Location and VLAN | Result |
 |---|---|---|
@@ -186,18 +186,19 @@ S*   0.0.0.0/0 [1/0] via 152.16.10.2
 | 172.16.0.11 | Central, Clinic | Replies, TTL 126 |
 | 172.16.13.10 | Data Center, Production | Replies, TTL 126 |
 
-The first request in each test timed out (or the first two for 172.16.0.10) while ARP resolved, and the rest replied. The TTL of 126 shows the traffic crossed two routed hops, from East-Dist to Central-Dist or West-Dist.
+The first ping in each test timed out (the first two for 172.16.0.10) because the PCs still had to ARP, and the rest got replies. A TTL of 126 means the packet went through two routers on the way, which makes sense since it goes from East-Dist to Central-Dist or West-Dist.
 
 ## What Does Not Work or Is Not Done
 
-- North and South do not run OSPF (the assignment only asks for it on the Main Campus) and have no workstations, so they are not part of the ping tests. Each has a 3560 border/distribution switch and a 2960 edge switch, plus a default route to the ISP.
-- The ISP router has no route back to the hospital, so a ping from the hospital out to the ISP side only goes one way. I did not add a return route because the ISP is outside the hospital network.
-- Guest, BuildingControl, Development and HealthRecords have SVIs and OSPF routes but no workstation in them yet, so I confirmed those routes in the routing table only and not with a ping.
-- The Guest VLAN has no ACL, so Guest hosts could reach internal VLANs. I did not restrict it because the assignment does not ask for it.
+- North and South do not run OSPF and have no workstations, so I did not include them in the ping tests. They each have a 3560 border/distribution switch, a 2960 edge switch and a default route to the ISP.
+- The ISP router only knows about the networks directly connected to it. It has no routes back to the 172.16 networks, so anything past the ISP would not be able to reply to the hospital. I left this alone since the ISP is not part of the hospital network.
+- Guest, BuildingControl, Development and HealthRecords have SVIs and OSPF routes, but I did not put a PC in them. I only checked those routes in the routing table and did not ping them.
+- I did not put an ACL on the Guest VLAN, so Guest could still reach the internal networks. The assignment does not ask for one.
 
 ## Troubleshooting Notes
 
-- 3560 switches need `switchport trunk encapsulation dot1q` before `switchport mode trunk`. The 2960 switches do not, and entering it there gives an error.
-- A multilayer switch does not route until `ip routing` is entered.
-- OSPF neighbors only come up when the area, network type and the MD5 key number and password match on both sides.
-- `passive-interface default` stops OSPF on the user VLANs, so only the Backbone VLAN forms neighbors. The user networks are still advertised through their `network` statements.
+- The 3560 switches need `switchport trunk encapsulation dot1q` before `switchport mode trunk`. The 2960 switches do not take that command and give an error if you type it.
+- A multilayer switch will not route between VLANs until `ip routing` is turned on.
+- OSPF neighbors only come up if the area and the MD5 key number and password match on both sides.
+- `passive-interface default` stops OSPF on the user VLANs, so only the Backbone VLAN makes neighbors. The user networks still get advertised because of the `network` statements.
+- When I tried to ping right after setting everything up, the first ping always timed out. It was just ARP, so pinging a second time fixed it.
