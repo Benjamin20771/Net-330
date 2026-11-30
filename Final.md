@@ -193,7 +193,7 @@ The first ping in each test timed out (the first two for 172.16.0.10) because th
 - North and South do not run OSPF and have no workstations, so I did not include them in the ping tests. They each have a 3560 border/distribution switch, a 2960 edge switch and a default route to the ISP.
 - The ISP router only knows about the networks directly connected to it. It has no routes back to the 172.16 networks, so anything past the ISP would not be able to reply to the hospital. I left this alone since the ISP is not part of the hospital network.
 - Guest, BuildingControl, Development and HealthRecords have SVIs and OSPF routes, but I did not put a PC in them. I only checked those routes in the routing table and did not ping them.
-- I did not put an ACL on the Guest VLAN, so Guest could still reach the internal networks. The assignment does not ask for one.
+- I did not put an ACL on the Guest VLAN, so Guest could still reach the internal networks.
 
 ## Troubleshooting Notes
 
@@ -201,4 +201,3 @@ The first ping in each test timed out (the first two for 172.16.0.10) because th
 - A multilayer switch will not route between VLANs until `ip routing` is turned on.
 - OSPF neighbors only come up if the area and the MD5 key number and password match on both sides.
 - `passive-interface default` stops OSPF on the user VLANs, so only the Backbone VLAN makes neighbors. The user networks still get advertised because of the `network` statements.
-- When I tried to ping right after setting everything up, the first ping always timed out. It was just ARP, so pinging a second time fixed it.
