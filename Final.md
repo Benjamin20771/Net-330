@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is the hospital network. Part 1 has the subnet table for all sites and the full design in Packet Tracer. The Main Campus (Main Border, Core, East, Central and West) is fully configured with OSPF. North and South are built and cabled to the ISP with their VLANs, addresses and default routes, but they do not run OSPF, as the assignment only asks for it on the Main Campus.
+This is the hospital network. Part 1 has the subnet table for all sites and the full design in Packet Tracer. The Main Campus (Main Border, Core, East, Central and West) is fully configured with OSPF. North and South are built and cabled to the ISP with their VLANs, addresses and default routes, but they don't run OSPF, as the assignment only asks for it on the Main Campus.
 
 I used 172.16.0.0/16 for all the internal VLANs and 152.16.10.0/30 for the link between the Main Border router and the ISP. I gave the biggest VLANs their space first (Clinic and Guest need 600 hosts so they got a /22, BuildingControl needs 400 so it got a /23). After that I gave out the /24s one after another so nothing overlaps.
 
@@ -190,14 +190,14 @@ The first ping in each test timed out (the first two for 172.16.0.10) because th
 
 ## What Does Not Work or Is Not Done
 
-- North and South do not run OSPF and have no workstations, so I did not include them in the ping tests. They each have a 3560 border/distribution switch, a 2960 edge switch and a default route to the ISP.
-- The ISP router only knows about the networks directly connected to it. It has no routes back to the 172.16 networks, so anything past the ISP would not be able to reply to the hospital. I left this alone since the ISP is not part of the hospital network.
-- Guest, BuildingControl, Development and HealthRecords have SVIs and OSPF routes, but I did not put a PC in them. I only checked those routes in the routing table and did not ping them.
-- I did not put an ACL on the Guest VLAN, so Guest could still reach the internal networks.
+- North and South don't run OSPF and have no workstations, so I didn't include them in the ping tests. They each have a 3560 border/distribution switch, a 2960 edge switch and a default route to the ISP.
+- The ISP router only knows about the networks directly connected to it. It has no routes back to the 172.16 networks, so anything past the ISP wouldn't be able to reply to the hospital. I left this alone since the ISP isn't part of the hospital network.
+- Guest, BuildingControl, Development and HealthRecords have SVIs and OSPF routes, but I didn't put a PC in them. I only checked those routes in the routing table and didn't ping them.
+- I didn't put an ACL on the Guest VLAN, so Guest could still reach the internal networks.
 
 ## Troubleshooting Notes
 
-- The 3560 switches need `switchport trunk encapsulation dot1q` before `switchport mode trunk`. The 2960 switches do not take that command and give an error if you type it.
-- A multilayer switch will not route between VLANs until `ip routing` is turned on.
+- The 3560 switches need `switchport trunk encapsulation dot1q` before `switchport mode trunk`. The 2960 switches don't take that command and give an error if you type it.
+- A multilayer switch won't route between VLANs until `ip routing` is turned on.
 - OSPF neighbors only come up if the area and the MD5 key number and password match on both sides.
 - `passive-interface default` stops OSPF on the user VLANs, so only the Backbone VLAN makes neighbors. The user networks still get advertised because of the `network` statements.
